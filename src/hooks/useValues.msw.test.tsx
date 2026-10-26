@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
+import { http, HttpResponse } from 'msw';
 import { waitFor } from '@testing-library/react';
 
 import { renderHookWithStore } from '../test-store';
 import { useValues } from './useValues';
 import { mockDevice } from '../test-fixtures';
+import { server } from '../mocks/server';
 
 describe('useValues (MSW)', () => {
   it('fetches device values and applies transformResponse', async () => {
@@ -37,5 +39,23 @@ describe('useValues (MSW)', () => {
     expect((response as { data?: { message: string } }).data?.message).toBe(
       'ok',
     );
+  });
+  it.each([0, 1, 2, 3, 4, 5])('maps temperatureStatus code %s through ordinary values', async (value) => {
+    const device = {
+      ...mockDevice,
+      features: mockDevice.features.map((feature) => ({
+        ...feature,
+        name: 'temperatureStatus',
+        unit: '-',
+      })),
+    };
+    server.use(http.get('/api/devices/:deviceId/values', () => HttpResponse.json([
+      { featureUuid: 'f1', type: 'sensor', name: 'temperatureStatus', value,
+        createdAt: 1000, modifiedAt: 2000 },
+    ])));
+    const { result } = renderHookWithStore(() => useValues(device));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.deviceWithValues.features[0]?.name).toBe('temperatureStatus');
+    expect(result.current.deviceWithValues.features[0]?.value).toBe(value);
   });
 });

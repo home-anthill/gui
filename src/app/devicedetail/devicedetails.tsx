@@ -57,7 +57,7 @@ export function DeviceDetail() {
     deleteDevice,
   } = useDevices();
 
-  const { device, home, room } = useMemo(() => {
+  const { device, home, room } = (() => {
     const unassignedDevice = homeDevices.unassignedDevices.find(
       (candidate) => candidate.id === deviceId,
     );
@@ -89,7 +89,7 @@ export function DeviceDetail() {
       home: stateHome,
       room: stateRoom,
     };
-  }, [deviceId, homeDevices, stateDevice, stateHome, stateRoom]);
+  })();
 
   const {
     deviceWithValues,

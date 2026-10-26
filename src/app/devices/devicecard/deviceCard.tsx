@@ -7,6 +7,9 @@ import {
   IconGauge,
   IconMountain,
   IconFlask,
+  IconTestPipe,
+  IconAtom,
+  IconGrain,
   IconCloud,
   IconArrowAutofitHeight,
   IconEye,
@@ -45,6 +48,12 @@ const sensorIcons: Record<
   airquality: IconLeaf,
   iaq: IconLeaf,
   voc: IconFlask,
+  vocIndex: IconTestPipe,
+  noxIndex: IconAtom,
+  pm1: IconGrain,
+  pm25: IconGrain,
+  pm4: IconGrain,
+  pm10: IconGrain,
   eco2: IconCloud,
 };
 
@@ -61,6 +70,12 @@ const sensorLabels: Record<string, string> = {
   airquality: 'Air quality',
   iaq: 'IAQ index',
   voc: 'VOC equivalent',
+  vocIndex: 'VOC index',
+  noxIndex: 'NOx index',
+  pm1: 'PM1',
+  pm25: 'PM2.5',
+  pm4: 'PM4',
+  pm10: 'PM10',
   eco2: 'CO₂ equivalent',
 };
 

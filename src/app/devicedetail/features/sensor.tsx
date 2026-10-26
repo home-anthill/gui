@@ -1,4 +1,4 @@
-import { ComponentType, useEffect, useState } from 'react';
+import { ComponentType, useState } from 'react';
 import { ActionIcon, Paper, Text, Title, Tooltip } from '@mantine/core';
 import {
   IconActivityHeartbeat,
@@ -8,6 +8,9 @@ import {
   IconGauge,
   IconMountain,
   IconFlask,
+  IconTestPipe,
+  IconAtom,
+  IconGrain,
   IconCloud,
   IconArrowAutofitHeight,
   IconThermometer,
@@ -52,6 +55,12 @@ const sensorIcons: Record<
   airquality: IconLeaf,
   iaq: IconLeaf,
   voc: IconFlask,
+  vocIndex: IconTestPipe,
+  noxIndex: IconAtom,
+  pm1: IconGrain,
+  pm25: IconGrain,
+  pm4: IconGrain,
+  pm10: IconGrain,
   eco2: IconCloud,
   mode: IconTemperature,
 };
@@ -120,6 +129,13 @@ function formatSensorValue(feature: FeatureValue): {
   text: string;
   color?: string;
 } {
+  if (feature.name === 'temperatureStatus') {
+    const labels: Record<number, string> = {
+      1: 'Initialization failed', 2: 'Open circuit', 3: 'Short circuit',
+      4: 'Open and short circuit', 5: 'Invalid or out-of-range reading',
+    };
+    return { text: labels[feature.value] ?? `Error ${feature.value}`, color: '#fa5252' };
+  }
   if (feature.name === 'airquality') {
     if (feature.value < 0 || feature.value > airQualityLabels.length - 1) {
       console.error(`Air quality value out of range: ${feature.value}`);
@@ -146,9 +162,19 @@ export function Sensor({ deviceId, features }: SensorProps) {
   const { updateFeatureNotification, updating } = useFeatureNotification();
   const [silencedByFeature, setSilencedByFeature] = useState<
     Record<string, boolean>
-  >({});
+  >(() =>
+    Object.fromEntries(
+      features.map((feature) => [
+        feature.featureUuid,
+        feature.notificationSilenced ?? false,
+      ]),
+    ),
+  );
 
-  useEffect(() => {
+  const [previousFeatures, setPreviousFeatures] = useState(features);
+
+  if (features !== previousFeatures) {
+    setPreviousFeatures(features);
     setSilencedByFeature(
       Object.fromEntries(
         features.map((feature) => [
@@ -157,9 +183,10 @@ export function Sensor({ deviceId, features }: SensorProps) {
         ]),
       ),
     );
-  }, [features]);
+  }
 
-  if (features.length === 0) return null;
+  const visibleFeatures = features.filter((f) => f.name !== 'temperatureStatus' || f.value !== 0);
+  if (visibleFeatures.length === 0) return null;
 
   const handleNotificationChange = async (
     featureUuid: string,
@@ -207,15 +234,15 @@ export function Sensor({ deviceId, features }: SensorProps) {
       </div>
 
       <div className={styles['features-grid']}>
-        {features.map((feature) => {
+        {visibleFeatures.map((feature) => {
           const { text, color } = formatSensorValue(feature);
-          const IconComp = sensorIcons[feature.name];
+          const IconComp = feature.name === 'temperatureStatus' ? IconAlertTriangle : sensorIcons[feature.name];
           const mode =
             feature.name === 'mode' && isModeValue(feature.value)
               ? modeIcons[feature.value]
               : undefined;
           const ModeIcon = mode?.icon;
-          const supportsNotifications = notificationFeatureNames.has(
+          const supportsNotifications = feature.name === 'temperatureStatus' || notificationFeatureNames.has(
             feature.name,
           );
           const notificationSilenced =

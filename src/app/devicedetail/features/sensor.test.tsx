@@ -248,3 +248,32 @@ describe('Sensor', () => {
     expect(screen.getByText('light')).toBeInTheDocument();
   });
 });
+
+describe('temperatureStatus sensor feature', () => {
+  it('hides a healthy status card while leaving normal measurements visible', () => {
+    render(<Sensor deviceId={deviceId} features={[
+      makeFeatureValue({ name: 'temperatureStatus', value: 0 }),
+      makeFeatureValue({ name: 'temperature', value: 22.5 }),
+    ]} />);
+    expect(screen.queryByText('temperatureStatus')).not.toBeInTheDocument();
+    expect(screen.getByText('temperature')).toBeInTheDocument();
+  });
+  it.each([
+    [1, 'Initialization failed'], [2, 'Open circuit'], [3, 'Short circuit'],
+    [4, 'Open and short circuit'], [5, 'Invalid or out-of-range reading'],
+  ])('shows status code %s and notification control', (value, label) => {
+    render(<Sensor deviceId={deviceId} features={[
+      makeFeatureValue({ name: 'temperatureStatus', value, unit: '-', spec: { format: 'int', min: 0, max: 5, step: 1 } }),
+    ]} />);
+    expect(screen.getByText('temperatureStatus')).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /silence notifications/i })).toBeInTheDocument();
+  });
+  it('removes the card after recovery to zero', () => {
+    const feature = makeFeatureValue({ name: 'temperatureStatus', value: 2 });
+    const { rerender } = render(<Sensor deviceId={deviceId} features={[feature]} />);
+    expect(screen.getByText('Open circuit')).toBeInTheDocument();
+    rerender(<Sensor deviceId={deviceId} features={[{ ...feature, value: 0 }]} />);
+    expect(screen.queryByText('temperatureStatus')).not.toBeInTheDocument();
+  });
+});

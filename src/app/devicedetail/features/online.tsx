@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Title,
   Paper,
@@ -58,9 +58,19 @@ export function Online({ deviceId, features }: OnlineProps) {
   const { updateFeatureNotification, updating } = useFeatureNotification();
   const [silencedByFeature, setSilencedByFeature] = useState<
     Record<string, boolean>
-  >({});
+  >(() =>
+    Object.fromEntries(
+      features.map((feature) => [
+        feature.featureUuid,
+        feature.notificationSilenced ?? false,
+      ]),
+    ),
+  );
 
-  useEffect(() => {
+  const [previousFeatures, setPreviousFeatures] = useState(features);
+
+  if (features !== previousFeatures) {
+    setPreviousFeatures(features);
     setSilencedByFeature(
       Object.fromEntries(
         features.map((feature) => [
@@ -69,7 +79,7 @@ export function Online({ deviceId, features }: OnlineProps) {
         ]),
       ),
     );
-  }, [features]);
+  }
 
   const { text: statusText, color: statusColor } = getOnlineStatus(online);
 

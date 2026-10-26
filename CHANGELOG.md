@@ -4,6 +4,8 @@
 
 ### Features
 
+- Add VOC index, NOx index, and particulate sensor icons to device cards and sensor readings.
+- Show `temperatureStatus` card and its notification mute control only when its ordinary sensor value is nonzero.
 - Added support for `altitude`, `co2`, `level`, and `ph` using the existing sensor patterns. Show feature icons in device lists and readings, with units/precision from metadata and threshold labels for water level.
 - use the profile bulk online-status API for device lists and details, with one shared cached request and no per-device fallback
 - hide disabled features and omit online status dots for devices without an enabled online feature
