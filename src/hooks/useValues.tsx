@@ -5,7 +5,8 @@ import {
   useLazyGetValuesQuery,
   useSetValuesMutation,
 } from '../services/values';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useGetNotificationPreferencesQuery } from '../services/devices';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 
 export function useValues(
@@ -30,7 +31,17 @@ export function useValues(
   const [setValuesMutation, { isLoading: setValuesLoading }] =
     useSetValuesMutation();
 
-  const loading = deviceWithValuesLoading || setValuesLoading;
+  const preferences = useGetNotificationPreferencesQuery(device?.id ?? skipToken, {
+    skip: skip ?? false,
+  });
+  const withPreferences = useMemo(() => ({
+    ...deviceWithValues,
+    features: preferences.data ? (deviceWithValues.features ?? []).map(feature => ({
+      ...feature,
+      notificationSilenced: preferences.data?.find(item => item.featureUuid === feature.featureUuid)?.notificationSilenced ?? false,
+    })) : [],
+  }), [deviceWithValues, preferences.data]);
+  const loading = deviceWithValuesLoading || preferences.isFetching || setValuesLoading;
 
   const setValues = useCallback(
     (deviceId: string, setValuesRequest: SetValueRequest[]) =>
@@ -39,7 +50,7 @@ export function useValues(
   );
 
   return {
-    deviceWithValues,
+    deviceWithValues: withPreferences,
 
     trigger,
     lazyDeviceWithValues,
@@ -48,7 +59,7 @@ export function useValues(
 
     loading,
     isSending: setValuesLoading,
-    deviceWithValuesError,
+    deviceWithValuesError: deviceWithValuesError ?? preferences.error,
     setValues,
   };
 }

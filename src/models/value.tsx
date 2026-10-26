@@ -17,6 +17,7 @@ export interface DeviceWithValuesResponse extends Omit<Device, "features"> {
 }
 
 export interface FeatureValue extends Omit<Feature, "uuid"> {
+  notificationSilenced?: boolean;
   featureUuid: string;
   value: number;
   createdAt: number;

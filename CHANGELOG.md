@@ -20,6 +20,10 @@
 - Upgrade to NX 23 and Vite 5 + other deps updates
 - Keep credentials and stay on the profile screen when server logout fails, showing a message to check the connection and retry.
 
+### Bug Fixes
+
+- Load device notification preferences from the dedicated Redis-backed API and refresh after successful or failed writes; display read errors instead of defaulting unavailable preferences to enabled.
+
 ### Tests
 
 - improve test coverage

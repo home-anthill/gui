@@ -53,6 +53,7 @@ export const handlers = [
   ),
 
   // ── Values ───────────────────────────────────────────────────────────────
+  http.get('/api/devices/:deviceId/notification-preferences', () => HttpResponse.json([])),
   http.get('/api/devices/:deviceId/values', () => HttpResponse.json(rawValues)),
   http.post('/api/devices/:deviceId/values', () =>
     HttpResponse.json({ message: 'ok' }),

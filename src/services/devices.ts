@@ -12,6 +12,12 @@ import { Home, Room } from '../models/home';
 
 export const devicesApi = commonApi.injectEndpoints({
   endpoints: (builder) => ({
+    getNotificationPreferences: builder.query<
+      { featureUuid: string; notificationSilenced: boolean }[], string
+    >({
+      query: (id) => `devices/${id}/notification-preferences`,
+      providesTags: (_result, _error, id) => [{ type: 'Values', id }],
+    }),
     getDevices: builder.query<DevicesResponse, { homes: Home[] }>({
       query(data: { homes: Home[] }) {
         return {
@@ -136,6 +142,7 @@ function getUnassignedDevices(homes: Home[], devices: Device[]): Device[] {
 // auto-generated based on the defined endpoints
 export const {
   useGetDevicesQuery,
+  useGetNotificationPreferencesQuery,
   useAssignDeviceMutation,
   useDeleteDeviceMutation,
   useUpdateFeatureNotificationMutation,

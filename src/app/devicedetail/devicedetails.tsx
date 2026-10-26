@@ -153,10 +153,12 @@ export function DeviceDetail() {
         <Alert
           icon={<IconAlertCircle size={18} />}
           color="red"
-          title="Device not found"
+          title={device ? 'Cannot load device details' : 'Device not found'}
           mb="md"
         >
-          The requested device does not exist or is not reachable.
+          {device
+            ? 'Device values or notification preferences could not be loaded. Please try again.'
+            : 'The requested device does not exist or is not reachable.'}
         </Alert>
         <Button onClick={() => navigate('/')}>
           Back to Devices

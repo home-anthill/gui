@@ -134,6 +134,13 @@ describe('DeviceDetail', () => {
     expect(screen.getByRole('button', { name: /back to devices/i })).toBeInTheDocument();
   });
 
+  it('shows a details error when notification preferences cannot be read', () => {
+    vi.mocked(useValues).mockReturnValue({ ...baseValues, deviceWithValuesError: {status: 503, data: {}} });
+    renderWithDevice();
+    expect(screen.getByText('Cannot load device details')).toBeInTheDocument();
+    expect(screen.getByText(/notification preferences could not be loaded/i)).toBeInTheDocument();
+  });
+
   it('renders the device MAC as the title when device has no name', () => {
     renderWithDevice();
     // mockDevice has no name → falls back to MAC

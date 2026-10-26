@@ -22,7 +22,6 @@ export interface Feature {
   order: number;
   enable: boolean;
   spec: Spec;
-  notificationSilenced?: boolean;
 }
 
 export interface Spec {
