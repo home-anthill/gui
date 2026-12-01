@@ -4,6 +4,7 @@ import {
   IconActivityHeartbeat,
   IconBell,
   IconBellOff,
+  IconCircleCheck,
   IconDroplet,
   IconGauge,
   IconMountain,
@@ -130,6 +131,7 @@ function formatSensorValue(feature: FeatureValue): {
   color?: string;
 } {
   if (feature.name === 'temperatureStatus') {
+    if (feature.value === 0) return { text: 'Operational', color: '#40c057' };
     const labels: Record<number, string> = {
       1: 'Initialization failed', 2: 'Open circuit', 3: 'Short circuit',
       4: 'Open and short circuit', 5: 'Invalid or out-of-range reading',
@@ -185,8 +187,7 @@ export function Sensor({ deviceId, features }: SensorProps) {
     );
   }
 
-  const visibleFeatures = features.filter((f) => f.name !== 'temperatureStatus' || f.value !== 0);
-  if (visibleFeatures.length === 0) return null;
+  if (features.length === 0) return null;
 
   const handleNotificationChange = async (
     featureUuid: string,
@@ -234,17 +235,19 @@ export function Sensor({ deviceId, features }: SensorProps) {
       </div>
 
       <div className={styles['features-grid']}>
-        {visibleFeatures.map((feature) => {
+        {features.map((feature) => {
           const { text, color } = formatSensorValue(feature);
-          const IconComp = feature.name === 'temperatureStatus' ? IconAlertTriangle : sensorIcons[feature.name];
+          const isTemperatureStatus = feature.name === 'temperatureStatus';
+          const statusIcon = feature.value === 0 ? IconCircleCheck : IconAlertTriangle;
+          const IconComp = isTemperatureStatus ? statusIcon : sensorIcons[feature.name];
           const mode =
             feature.name === 'mode' && isModeValue(feature.value)
               ? modeIcons[feature.value]
               : undefined;
           const ModeIcon = mode?.icon;
-          const supportsNotifications = feature.name === 'temperatureStatus' || notificationFeatureNames.has(
-            feature.name,
-          );
+          const supportsNotifications =
+            (isTemperatureStatus && feature.value !== 0) ||
+            notificationFeatureNames.has(feature.name);
           const notificationSilenced =
             silencedByFeature[feature.featureUuid] ?? false;
           const notificationLabel = notificationSilenced

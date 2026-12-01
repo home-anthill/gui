@@ -250,12 +250,13 @@ describe('Sensor', () => {
 });
 
 describe('temperatureStatus sensor feature', () => {
-  it('hides a healthy status card while leaving normal measurements visible', () => {
+  it('shows an operational status alongside normal measurements', () => {
     render(<Sensor deviceId={deviceId} features={[
-      makeFeatureValue({ name: 'temperatureStatus', value: 0 }),
+      makeFeatureValue({ featureUuid: 'temperature-status', name: 'temperatureStatus', value: 0 }),
       makeFeatureValue({ name: 'temperature', value: 22.5 }),
     ]} />);
-    expect(screen.queryByText('temperatureStatus')).not.toBeInTheDocument();
+    expect(screen.getByText('Operational')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /silence notifications/i })).not.toBeInTheDocument();
     expect(screen.getByText('temperature')).toBeInTheDocument();
   });
   it.each([
@@ -269,11 +270,12 @@ describe('temperatureStatus sensor feature', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /silence notifications/i })).toBeInTheDocument();
   });
-  it('removes the card after recovery to zero', () => {
+  it('shows Operational after recovery to zero', () => {
     const feature = makeFeatureValue({ name: 'temperatureStatus', value: 2 });
     const { rerender } = render(<Sensor deviceId={deviceId} features={[feature]} />);
     expect(screen.getByText('Open circuit')).toBeInTheDocument();
     rerender(<Sensor deviceId={deviceId} features={[{ ...feature, value: 0 }]} />);
-    expect(screen.queryByText('temperatureStatus')).not.toBeInTheDocument();
+    expect(screen.getByText('Operational')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /silence notifications/i })).not.toBeInTheDocument();
   });
 });
