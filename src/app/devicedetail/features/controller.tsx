@@ -176,8 +176,8 @@ export function ControllerFeature({
             withBorder
           >
             <div className={styles['control-card-header']}>
-              <Text fw={600} size="sm" tt="capitalize">
-                {feature.name}
+              <Text fw={600} size="sm" tt={feature.displayName ? undefined : "capitalize"}>
+                {feature.displayName ?? feature.name}
               </Text>
               <Text size="xs" c="dimmed">
                 Updated {getPrettyDateFromUnixEpoch(feature.modifiedAt)}

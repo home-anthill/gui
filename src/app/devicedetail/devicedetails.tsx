@@ -25,6 +25,7 @@ import {
 } from '@tabler/icons-react';
 import { toast } from 'sonner';
 
+import { getPrettyDateFromDateString } from '../../utils/dateUtils';
 import { logError } from '../../utils/logger';
 
 import { Device, HomeWithDevices, RoomWithDevices } from '../../models/device';
@@ -243,10 +244,7 @@ export function DeviceDetail() {
       >
         <div className={styles['device-header-inner']}>
           <div className={styles['device-header-icon']}>
-            <IconDevices
-              size={48}
-              stroke={1.5}
-            />
+            <IconDevices size={48} stroke={1.5} />
           </div>
           <div className={styles['device-header-info']}>
             <div className={styles['device-header-title']}>
@@ -261,9 +259,10 @@ export function DeviceDetail() {
               color="rgba(37, 38, 43, 1)"
               size="lg"
               onClick={handleOpenSettings}
+              className={styles['device-settings']}
               aria-label="Device settings"
             >
-              <IconSettings size={20} stroke={1.5} />
+              <IconSettings size={20} stroke={1.5} color="white" />
             </ActionIcon>
           </Tooltip>
         </div>
@@ -273,38 +272,55 @@ export function DeviceDetail() {
         />
 
         <div className={styles['device-header-details']}>
-          <div className={styles['device-header-text-element']}>
+          <div>
             <Text c="dimmed" size="sm">
               <span className={styles['detail-label']}>Model</span>
             </Text>
             <Text c="dimmed" size="sm">
-              <span className={styles['detail-text']}>{device.model}</span>
+              <span>{device.model}</span>
             </Text>
           </div>
-          <Divider orientation="vertical" />
-          <div className={styles['device-header-text-element']}>
+          <div>
             <Text c="dimmed" size="sm">
               <span className={styles['detail-label']}>MAC address</span>
             </Text>
             <Text c="dimmed" size="sm">
-              <span className={styles['detail-text']}>{device.mac}</span>
+              <span>{device.mac}</span>
             </Text>
           </div>
           {room && (
-            <>
-              <Divider orientation="vertical" />
-              <div className={styles['device-header-text-element']}>
-                <Text c="dimmed" size="sm">
-                  <span className={styles['detail-label']}>Location</span>
-                </Text>
-                <Text c="dimmed" size="sm">
-                  <span className={styles['detail-text']}>
-                    {home?.name} - {room.name}
-                  </span>
-                </Text>
-              </div>
-            </>
+            <div>
+              <Text c="dimmed" size="sm">
+                <span className={styles['detail-label']}>Location</span>
+              </Text>
+              <Text c="dimmed" size="sm">
+                <span>
+                  {home?.name} - {room.name}
+                </span>
+              </Text>
+            </div>
           )}
+        </div>
+
+        <Divider
+          style={{ width: '100%', marginTop: '1rem', marginBottom: '1rem' }}
+        />
+
+        <div className={styles['device-header-details']}>
+          {[
+            { label: 'LAN IP', address: device.lanIp, updatedAt: device.lanIpUpdatedAt },
+            { label: 'Public IP', address: device.publicIp, updatedAt: device.publicIpUpdatedAt },
+          ].map(({ label, address, updatedAt }) => (
+            <div key={label}>
+              <Text size="sm" className={styles['detail-label']}>{label}</Text>
+              <Text size="sm" c="dimmed">{address || 'unknown'}</Text>
+              {address && updatedAt && Number.isFinite(Date.parse(updatedAt)) && (
+                <Text size="xs" c="dimmed">
+                  Updated <time dateTime={updatedAt}>{getPrettyDateFromDateString(updatedAt)}</time>
+                </Text>
+              )}
+            </div>
+          ))}
         </div>
       </Paper>
 

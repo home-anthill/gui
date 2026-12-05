@@ -41,8 +41,12 @@ describe('useValues (MSW)', () => {
     const {result} = renderHookWithStore(() => useValues(mockDevice));
     await waitFor(() => expect(result.current.deviceWithValuesError).toBeTruthy());
   });
-  it('fetches device values and applies transformResponse', async () => {
-    const { result } = renderHookWithStore(() => useValues(mockDevice));
+  it('keeps the registered display name alongside the canonical name in device values', async () => {
+    const device = {
+      ...mockDevice,
+      features: mockDevice.features.map((feature) => ({ ...feature, displayName: 'RoomTemperature' })),
+    };
+    const { result } = renderHookWithStore(() => useValues(device));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     const features = result.current.deviceWithValues.features;
@@ -50,6 +54,7 @@ describe('useValues (MSW)', () => {
     // The feature uuid comes from the device features list
     expect(features[0]?.featureUuid).toBe('f1');
     expect(features[0]?.name).toBe('temperature');
+    expect(features[0]?.displayName).toBe('RoomTemperature');
     expect(features[0]?.value).toBe(22.5);
     expect(features[0]?.type).toBe('sensor');
   });

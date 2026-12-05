@@ -35,6 +35,7 @@ export const valuesApi = commonApi.injectEndpoints({
               return {
                 featureUuid: feature.uuid,
                 name: feature.name,
+                displayName: feature.displayName,
                 type: feature.type,
                 unit: feature.unit,
                 order: feature.order,
@@ -48,6 +49,7 @@ export const valuesApi = commonApi.injectEndpoints({
             return {
               featureUuid: value.featureUuid,
               name: feature.name,
+              displayName: feature.displayName,
               type: value.type,
               unit: feature.unit,
               order: feature.order,

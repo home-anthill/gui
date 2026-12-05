@@ -133,8 +133,13 @@ function formatSensorValue(feature: FeatureValue): {
   if (feature.name === 'temperatureStatus') {
     if (feature.value === 0) return { text: 'Operational', color: '#40c057' };
     const labels: Record<number, string> = {
-      1: 'Initialization failed', 2: 'Open circuit', 3: 'Short circuit',
-      4: 'Open and short circuit', 5: 'Invalid or out-of-range reading',
+      1: 'Initialization failed',
+      2: 'Open circuit or input out of range',
+      3: 'Short circuit',
+      4: 'Open/range and short-circuit flags set',
+      5: 'Invalid or out-of-range reading',
+      6: 'I2C status register read failed',
+      7: 'I2C temperature register read failed',
     };
     return { text: labels[feature.value] ?? `Error ${feature.value}`, color: '#fa5252' };
   }
@@ -265,7 +270,7 @@ export function Sensor({ deviceId, features }: SensorProps) {
                   {IconComp && <IconComp size={28} stroke={1.8} />}
                 </div>
                 <div className={styles['sensor-card-label']}>
-                  <h4>{feature.name}</h4>
+                  <h4>{feature.displayName ?? feature.name}</h4>
                 </div>
                 {supportsNotifications && (
                   <Tooltip label={notificationLabel} withArrow>

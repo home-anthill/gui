@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen, waitFor } from '../../test-utils';
+import { getPrettyDateFromDateString } from '../../utils/dateUtils';
 import DeviceDetail from './devicedetails';
 import { useHomes } from '../../hooks/useHomes';
 import { useDevices } from '../../hooks/useDevices';
@@ -86,13 +87,13 @@ const baseFeatureNotification = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function renderWithDevice() {
+function renderWithDevice(device = mockDevice) {
   return render(<DeviceDetail />, {
     routerProps: {
       initialEntries: [
         {
           pathname: '/devices/d1',
-          state: { device: mockDevice, home: mockHomeWithDevices, room: mockRoomWithDevices },
+          state: { device, home: mockHomeWithDevices, room: mockRoomWithDevices },
         },
       ],
     },
@@ -150,6 +151,29 @@ describe('DeviceDetail', () => {
   it('renders the device model in the details panel', () => {
     renderWithDevice();
     expect(screen.getByText('Sensor-X')).toBeInTheDocument();
+  });
+
+  it('shows a separate confirmation date for each address', () => {
+    const lanIpUpdatedAt = '2026-12-01T10:00:00Z';
+    const publicIpUpdatedAt = '2026-12-02T11:00:00Z';
+    renderWithDevice({
+      ...mockDevice,
+      lanIp: '192.168.1.5',
+      lanIpUpdatedAt,
+      publicIp: '203.0.113.5',
+      publicIpUpdatedAt,
+    });
+
+    expect(screen.getByText('192.168.1.5')).toBeInTheDocument();
+    expect(screen.getByText('203.0.113.5')).toBeInTheDocument();
+    expect(screen.getByText(getPrettyDateFromDateString(lanIpUpdatedAt))).toHaveAttribute('datetime', lanIpUpdatedAt);
+    expect(screen.getByText(getPrettyDateFromDateString(publicIpUpdatedAt))).toHaveAttribute('datetime', publicIpUpdatedAt);
+  });
+
+  it('shows unknown separately for each missing address', () => {
+    renderWithDevice();
+    expect(screen.getAllByText('unknown')).toHaveLength(2);
+    expect(screen.queryByText(/^Updated$/, { selector: 'p:has(time)' })).not.toBeInTheDocument();
   });
 
   it('does not request online status for devices without an online sensor', () => {

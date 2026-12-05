@@ -158,7 +158,7 @@ function DeviceCard({ device, home, room }: DeviceCardProps) {
           <div className={styles['device-card-features']}>
             {sensors.map((feature) => {
               const IconComponent = sensorIcons[feature.name];
-              const label = sensorLabels[feature.name] ?? feature.name;
+              const label = feature.displayName ?? sensorLabels[feature.name] ?? feature.name;
               return IconComponent ? (
                 <Tooltip key={feature.uuid} label={label} withArrow>
                   <div className={styles['device-card-feat-icon']}>

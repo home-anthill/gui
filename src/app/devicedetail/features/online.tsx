@@ -158,7 +158,7 @@ export function Online({ deviceId, features }: OnlineProps) {
                   <IconBolt size={28} stroke={1.8} />
                 </div>
                 <div className={cssClass('sensor-card-label')}>
-                  <h4>{feature.name}</h4>
+                  <h4>{feature.displayName ?? feature.name}</h4>
                 </div>
                 <Tooltip label={notificationLabel} withArrow>
                   <ActionIcon

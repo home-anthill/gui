@@ -4,6 +4,8 @@
 
 ### Features
 
+- Show registered feature display names in device details and feature tooltips.
+- Show LAN and public IP addresses and their last confirmed dates in Device Details.
 - Add VOC index, NOx index, and particulate sensor icons to device cards and sensor readings.
 - Show the `temperatureStatus` card for every reported status, with Operational for zero and a notification mute control for faults.
 - Added support for `altitude`, `co2`, `level`, and `ph` using the existing sensor patterns. Show feature icons in device lists and readings, with units/precision from metadata and threshold labels for water level.
@@ -23,6 +25,7 @@
 ### Bug Fixes
 
 - Load device notification preferences from the dedicated Redis-backed API and refresh after successful or failed writes; display read errors instead of defaulting unavailable preferences to enabled.
+- Settings button color in device details page
 
 ### Tests
 

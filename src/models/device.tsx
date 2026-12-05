@@ -7,6 +7,10 @@ export interface Device {
   name: string;
   uuid: string;
   mac: string;
+  lanIp?: string;
+  lanIpUpdatedAt?: string;
+  publicIp?: string;
+  publicIpUpdatedAt?: string;
   manufacturer: string;
   model: string;
   createdAt: string;
@@ -15,6 +19,7 @@ export interface Device {
 }
 
 export interface Feature {
+  displayName?: string;
   uuid: string;
   name: string;
   type: string;

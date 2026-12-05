@@ -66,6 +66,14 @@ describe('Sensor', () => {
     expect(screen.getByText('temperature')).toBeInTheDocument();
   });
 
+  it('uses the display name for the title and the canonical name for status logic', () => {
+    render(<Sensor deviceId={deviceId} features={[
+      makeFeatureValue({ name: 'temperatureStatus', displayName: 'ProbeStatus', value: 0 }),
+    ]} />);
+    expect(screen.getByRole('heading', { name: 'ProbeStatus' })).toBeInTheDocument();
+    expect(screen.getByText('Operational')).toBeInTheDocument();
+  });
+
   it('formats temperature with two decimals and shows the unit', () => {
     render(<Sensor deviceId={deviceId} features={[makeFeatureValue({ name: 'temperature', value: 22.5, unit: '°C' })]} />);
     expect(screen.getByText('22.50')).toBeInTheDocument();
@@ -260,11 +268,12 @@ describe('temperatureStatus sensor feature', () => {
     expect(screen.getByText('temperature')).toBeInTheDocument();
   });
   it.each([
-    [1, 'Initialization failed'], [2, 'Open circuit'], [3, 'Short circuit'],
-    [4, 'Open and short circuit'], [5, 'Invalid or out-of-range reading'],
+    [1, 'Initialization failed'], [2, 'Open circuit or input out of range'], [3, 'Short circuit'],
+    [4, 'Open/range and short-circuit flags set'], [5, 'Invalid or out-of-range reading'],
+    [6, 'I2C status register read failed'], [7, 'I2C temperature register read failed'],
   ])('shows status code %s and notification control', (value, label) => {
     render(<Sensor deviceId={deviceId} features={[
-      makeFeatureValue({ name: 'temperatureStatus', value, unit: '-', spec: { format: 'int', min: 0, max: 5, step: 1 } }),
+      makeFeatureValue({ name: 'temperatureStatus', value, unit: '-', spec: { format: 'int', min: 0, max: 7, step: 1 } }),
     ]} />);
     expect(screen.getByText('temperatureStatus')).toBeInTheDocument();
     expect(screen.getByText(label)).toBeInTheDocument();
@@ -273,7 +282,7 @@ describe('temperatureStatus sensor feature', () => {
   it('shows Operational after recovery to zero', () => {
     const feature = makeFeatureValue({ name: 'temperatureStatus', value: 2 });
     const { rerender } = render(<Sensor deviceId={deviceId} features={[feature]} />);
-    expect(screen.getByText('Open circuit')).toBeInTheDocument();
+    expect(screen.getByText('Open circuit or input out of range')).toBeInTheDocument();
     rerender(<Sensor deviceId={deviceId} features={[{ ...feature, value: 0 }]} />);
     expect(screen.getByText('Operational')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /silence notifications/i })).not.toBeInTheDocument();
