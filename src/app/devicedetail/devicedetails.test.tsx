@@ -338,7 +338,7 @@ describe('DeviceDetail', () => {
 
   it('sends controller commands, clears local changes, and shows a success toast', async () => {
     const setValues = vi.fn().mockReturnValue({
-      unwrap: vi.fn().mockResolvedValue(undefined),
+      unwrap: vi.fn().mockResolvedValue({ status: 'confirmed', message: 'IR frame sent' }),
     });
     vi.mocked(useValues).mockReturnValue({
       ...baseValues,
@@ -373,7 +373,7 @@ describe('DeviceDetail', () => {
       );
     });
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith('Commands sent successfully');
+      expect(toast.success).toHaveBeenCalledWith('IR frame sent');
     });
     expect(screen.getByRole('switch')).not.toBeChecked();
   });

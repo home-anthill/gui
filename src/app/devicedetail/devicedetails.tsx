@@ -174,10 +174,16 @@ export function DeviceDetail() {
 
   const handleSendControls = async () => {
     try {
-      await setValues(device.id, controllerFeatures).unwrap();
-      setLocalOverrides({});
-      toast.success('Commands sent successfully');
+      const command = await setValues(device.id, controllerFeatures).unwrap();
+      if (command.status === 'confirmed') {
+        setLocalOverrides({});
+        toast.success(command.message);
+      } else {
+        toast.error(command.message);
+      }
     } catch (err) {
+      const response = err as { data?: { message?: string }; error?: string };
+      toast.error(response.data?.message ?? response.error ?? 'Cannot send commands');
       logError('Cannot send commands', err);
     }
   };

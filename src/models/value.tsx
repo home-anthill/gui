@@ -31,5 +31,12 @@ export interface SetValueRequest {
 }
 
 export interface SetValueResponse {
-  message: string
+  commandId: string;
+  status: 'pending' | 'confirmed' | 'rejected' | 'timed_out' | 'send_failed';
+  expiresAt: number;
+  message: string;
+  appliedValues: {
+    featureUuid: string;
+    value: number
+  }[];
 }

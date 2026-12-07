@@ -41,22 +41,26 @@ describe('useValues (MSW)', () => {
     const {result} = renderHookWithStore(() => useValues(mockDevice));
     await waitFor(() => expect(result.current.deviceWithValuesError).toBeTruthy());
   });
-  it('keeps the registered display name alongside the canonical name in device values', async () => {
+  it('maps same-name sensor values to their feature UUIDs and labels', async () => {
     const device = {
       ...mockDevice,
-      features: mockDevice.features.map((feature) => ({ ...feature, displayName: 'RoomTemperature' })),
+      features: mockDevice.features.flatMap((feature) => [
+        { ...feature, displayName: 'RoomTemperature' },
+        { ...feature, uuid: 'f2', order: feature.order + 1, displayName: 'OutdoorTemperature' },
+      ]),
     };
+    server.use(http.get('/api/devices/:deviceId/values', () => HttpResponse.json([
+      { featureUuid: 'f2', type: 'sensor', value: 12, createdAt: 1000, modifiedAt: 2000 },
+      { featureUuid: 'f1', type: 'sensor', value: 22.5, createdAt: 1000, modifiedAt: 2000 },
+    ])));
+
     const { result } = renderHookWithStore(() => useValues(device));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    const features = result.current.deviceWithValues.features;
-    expect(features).toHaveLength(1);
-    // The feature uuid comes from the device features list
-    expect(features[0]?.featureUuid).toBe('f1');
-    expect(features[0]?.name).toBe('temperature');
-    expect(features[0]?.displayName).toBe('RoomTemperature');
-    expect(features[0]?.value).toBe(22.5);
-    expect(features[0]?.type).toBe('sensor');
+    expect(result.current.deviceWithValues.features).toMatchObject([
+      { featureUuid: 'f1', name: 'temperature', displayName: 'RoomTemperature', value: 22.5 },
+      { featureUuid: 'f2', name: 'temperature', displayName: 'OutdoorTemperature', value: 12 },
+    ]);
   });
 
   it('returns an empty features array when the device has no features', async () => {
@@ -67,16 +71,25 @@ describe('useValues (MSW)', () => {
     expect(result.current.deviceWithValues.features).toHaveLength(0);
   });
 
-  it('calls POST /api/devices/:id/values via setValues mutation', async () => {
+  it('keeps sending active until a controller command is confirmed', async () => {
+    const command = { commandId: 'command-1', expiresAt: Date.now() + 15_000, message: '', appliedValues: [] };
+    server.use(
+      http.post('/api/devices/d1/values', () =>
+        HttpResponse.json({ ...command, status: 'pending' }, { status: 202 }),
+      ),
+      http.get('/api/devices/d1/commands/command-1', () =>
+        HttpResponse.json({ ...command, status: 'confirmed', message: 'IR frame sent' }),
+      ),
+    );
     const { result } = renderHookWithStore(() => useValues(mockDevice));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    const response = await result.current.setValues('d1', [
-      { featureUuid: 'f1', type: 'sensor', name: 'temperature', value: 25 },
+    const response = result.current.setValues('d1', [
+      { featureUuid: 'f1', type: 'controller', name: 'on', value: 1 },
     ]);
-    expect((response as { data?: { message: string } }).data?.message).toBe(
-      'ok',
-    );
+    await waitFor(() => expect(result.current.isSending).toBe(true));
+    await expect(response.unwrap()).resolves.toMatchObject({ status: 'confirmed', message: 'IR frame sent' });
+    await waitFor(() => expect(result.current.isSending).toBe(false));
   });
   it.each([0, 1, 2, 3, 4, 5])('maps temperatureStatus code %s through ordinary values', async (value) => {
     const device = {

@@ -98,4 +98,15 @@ describe('ControllerFeature', () => {
     await userEvent.click(screen.getByRole('switch'));
     expect(onChangeValue).toHaveBeenCalledWith('ctrl-1', 1);
   });
+  it('targets only the selected UUID when controls share a name', async () => {
+    const onChangeValue = vi.fn();
+    const features = [
+      makeFeatureValue({ featureUuid: 'ctrl-1', name: 'on', displayName: 'First', type: 'controller', value: 0 }),
+      makeFeatureValue({ featureUuid: 'ctrl-2', name: 'on', displayName: 'Second', type: 'controller', value: 0 }),
+    ];
+    render(<ControllerFeature {...baseProps} onChangeValue={onChangeValue} features={features} />);
+    await userEvent.click(screen.getAllByRole('switch')[1]!);
+    expect(onChangeValue).toHaveBeenCalledExactlyOnceWith('ctrl-2', 1);
+  });
+
 });

@@ -75,15 +75,35 @@ export const valuesApi = commonApi.injectEndpoints({
       SetValueResponse,
       { deviceId: string; setValuesRequest: SetValueRequest[] }
     >({
-      query(data: { deviceId: string; setValuesRequest: SetValueRequest[] }) {
-        const { deviceId, setValuesRequest } = data;
-        return {
+      async queryFn({ deviceId, setValuesRequest }, api, _extra, request) {
+        const submission = await request({
           url: `devices/${deviceId}/values`,
           method: 'POST',
           body: setValuesRequest,
-        };
+        });
+        if (submission.error) return { error: submission.error };
+        let command = submission.data as SetValueResponse;
+        const deadline = performance.now() + 65_000;
+        while (command.status === 'pending' && !api.signal.aborted && performance.now() < deadline) {
+          await new Promise<void>((resolve) => setTimeout(resolve, 750));
+          if (api.signal.aborted) break;
+          const response = await request(`devices/${deviceId}/commands/${command.commandId}`);
+          if (response.error) return { error: response.error };
+          command = response.data as SetValueResponse;
+        }
+        if (command.status === 'pending') {
+          return {
+            error: {
+              status: 'CUSTOM_ERROR',
+              error: 'No confirmation received'
+            }
+          };
+        }
+        return { data: command };
       },
-      invalidatesTags: (_result, _error, arg) => [{ type: 'Values', id: arg.deviceId }],
+      invalidatesTags: (result, _error, arg) =>
+        result?.status === 'confirmed' ? [{ type: 'Values', id: arg.deviceId }] : [],
+
     }),
   }),
 });
