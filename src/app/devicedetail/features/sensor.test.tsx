@@ -112,19 +112,26 @@ describe('Sensor', () => {
     expect(screen.getByText('None')).toBeInTheDocument();
   });
 
-  it.each(['motion', 'mode', 'level'])(
-    'renders the notification control for %s',
-    (name) => {
+  it.each(['motion', 'mode', 'level', 'temperatureStatus'])(
+    'can silence and re-enable notifications for %s at zero',
+    async (name) => {
+      const feature = makeFeatureValue({ name, value: 0 });
       render(
-        <Sensor
-          deviceId={deviceId}
-          features={[makeFeatureValue({ name })]}
-        />,
+        <Sensor deviceId={deviceId} features={[feature]} />,
       );
 
-      expect(
+      await userEvent.click(
         screen.getByRole('button', { name: /silence notifications/i }),
-      ).toBeInTheDocument();
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: /enable notifications/i }),
+      );
+      expect(updateFeatureNotification).toHaveBeenNthCalledWith(
+        1, deviceId, feature.featureUuid, true,
+      );
+      expect(updateFeatureNotification).toHaveBeenNthCalledWith(
+        2, deviceId, feature.featureUuid, false,
+      );
     },
   );
 
@@ -258,13 +265,13 @@ describe('Sensor', () => {
 });
 
 describe('temperatureStatus sensor feature', () => {
-  it('shows an operational status alongside normal measurements', () => {
+  it('shows the notification control for an operational status alongside normal measurements', () => {
     render(<Sensor deviceId={deviceId} features={[
       makeFeatureValue({ featureUuid: 'temperature-status', name: 'temperatureStatus', value: 0 }),
       makeFeatureValue({ name: 'temperature', value: 22.5 }),
     ]} />);
     expect(screen.getByText('Operational')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /silence notifications/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /silence notifications/i })).toBeEnabled();
     expect(screen.getByText('temperature')).toBeInTheDocument();
   });
   it.each([
@@ -279,12 +286,12 @@ describe('temperatureStatus sensor feature', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /silence notifications/i })).toBeInTheDocument();
   });
-  it('shows Operational after recovery to zero', () => {
+  it('keeps the notification control after recovery to zero', () => {
     const feature = makeFeatureValue({ name: 'temperatureStatus', value: 2 });
     const { rerender } = render(<Sensor deviceId={deviceId} features={[feature]} />);
     expect(screen.getByText('Open circuit or input out of range')).toBeInTheDocument();
     rerender(<Sensor deviceId={deviceId} features={[{ ...feature, value: 0 }]} />);
     expect(screen.getByText('Operational')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /silence notifications/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /silence notifications/i })).toBeEnabled();
   });
 });

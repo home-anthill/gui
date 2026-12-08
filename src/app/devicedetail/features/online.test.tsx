@@ -120,6 +120,9 @@ describe('Online', () => {
     render(<Online deviceId={deviceId} features={[onlineFeature]} />);
 
     expect(screen.getByText('Unknown')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /silence notifications/i }),
+    ).toBeEnabled();
   });
 
   it('shows "Unknown" when the bulk API reports unknown', () => {

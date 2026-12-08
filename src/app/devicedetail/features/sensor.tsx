@@ -38,7 +38,12 @@ interface SensorProps {
   features: FeatureValue[];
 }
 
-const notificationFeatureNames = new Set(['motion', 'mode', 'level']);
+const notificationFeatureNames = new Set([
+  'motion',
+  'mode',
+  'level',
+  'temperatureStatus',
+]);
 
 const sensorIcons: Record<
   string,
@@ -250,9 +255,7 @@ export function Sensor({ deviceId, features }: SensorProps) {
               ? modeIcons[feature.value]
               : undefined;
           const ModeIcon = mode?.icon;
-          const supportsNotifications =
-            (isTemperatureStatus && feature.value !== 0) ||
-            notificationFeatureNames.has(feature.name);
+          const supportsNotifications = notificationFeatureNames.has(feature.name);
           const notificationSilenced =
             silencedByFeature[feature.featureUuid] ?? false;
           const notificationLabel = notificationSilenced
