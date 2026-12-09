@@ -1,5 +1,12 @@
 import { Device } from './device';
 
+export interface NotificationTextAlarm {
+  deviceUuid: string;
+  featureUuid: string;
+  createdAt: number;
+  lines: string[];
+}
+
 export interface Notification {
   id: string;
   sentAt: number;
@@ -7,6 +14,7 @@ export interface Notification {
   body: string;
   deviceCount: number;
   devices: Device[];
+  textAlarms?: NotificationTextAlarm[];
   provider: string;
   providerMessageId: string;
 }

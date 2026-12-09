@@ -87,6 +87,18 @@ export function Notifications() {
                     ? notification.devices.map(getDeviceName).join(', ')
                     : 'No matching devices'}
                 </Text>
+                {notification.textAlarms?.map((alarm, alarmIndex) => (
+                  <details
+                    key={`${alarm.deviceUuid}/${alarm.featureUuid}/${alarm.createdAt}/${alarmIndex}`}
+                    className={styles['text-alarm']}
+                  >
+                    <summary>
+                      {alarm.lines[0] || 'Text alarm'} ({alarm.lines.length}{' '}
+                      {alarm.lines.length === 1 ? 'line' : 'lines'})
+                    </summary>
+                    <pre>{alarm.lines.join('\n')}</pre>
+                  </details>
+                ))}
               </div>
             </article>
           ))}
