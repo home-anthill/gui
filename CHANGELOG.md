@@ -4,6 +4,7 @@
 
 ### Features
 
+- Show active sessions on Profile and allow users to revoke one, all others, or all sessions.
 - Wait for controller acknowledgments and display firmware messages in Device Details.
 - Show registered feature display names in device details and feature tooltips.
 - Show LAN and public IP addresses and their last confirmed dates in Device Details.

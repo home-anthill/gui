@@ -27,6 +27,8 @@ import { useProfile } from '../../hooks/useProfile';
 import { ProfileTokenResponse } from '../../models/profile';
 import { removeToken } from '../../auth/auth-utils';
 
+import { ActiveSessions } from './active-sessions';
+
 import styles from './profile.module.scss';
 
 const MASKED_TOKEN = '********-****-****-****-************';
@@ -186,6 +188,10 @@ export function Profile() {
               Regenerate API Token
             </Button>
           </div>
+
+          <Divider style={{ width: '100%' }} />
+
+          <ActiveSessions />
 
           <Divider style={{ width: '100%' }} />
 

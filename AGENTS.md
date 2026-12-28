@@ -146,7 +146,7 @@ All API calls use **RTK Query** via a single base API (`src/services/common.ts` 
 1. Create `src/app/<pagename>/<pagename>.tsx` and a colocated `.module.scss`
 2. Add the route to `src/app/routes.tsx` as a React Router `lazy` route using dynamic `import()` (wrap with `ProtectedLayout` if authenticated)
 3. Create a custom hook in `src/hooks/` if the page needs data from multiple endpoints
-4. Use `@mantine/core` components; import the dark theme from `src/theme/theme.ts`
+4. Use native HTML and colocated SCSS for layout. Use Mantine controls with the dark theme from `src/theme/theme.ts`.
 
 **Adding a new API endpoint:**
 1. Create a TypeScript interface in `src/models/`
@@ -160,9 +160,13 @@ All API calls use **RTK Query** via a single base API (`src/services/common.ts` 
 - Global styles are in `src/styles/global.scss` (imports Mantine CSS, custom scrollbar)
 - No light theme support
 
-**SCSS modules:**
-- Each page/component has a colocated `.module.scss`
-- Import as `import styles from './foo.module.scss'` and use as `className={styles['class-name']}`
+### Styling and layout
+
+- Follow the project's Prettier configuration. Use two-space indentation and put each JSX prop on its own line when the opening tag spans multiple lines.
+- Keep component styles in a colocated `.module.scss`. Use descriptive kebab-case class names and apply them with `className={styles['class-name']}`.
+- Nest SCSS selectors to match the rendered HTML hierarchy. Give portaled content its own wrapper and nest its styles under that wrapper.
+- Use pixels (`px`) for fixed spacing and dimensions. Reuse shared colors and borders from `src/styles/_variables.scss`.
+- Use native HTML elements and SCSS flexbox or grid for layout. Do not use Mantine layout components such as `Group`, `Stack`, `Flex`, `Grid`, `Box`, or `Container`. Keep gaps, alignment, wrapping, spacing, and sizing in SCSS instead of Mantine layout props or inline styles. Use Mantine for controls such as buttons, inputs, and dialogs.
 
 ## Testing
 

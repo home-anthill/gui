@@ -1,0 +1,49 @@
+@use '../../styles/variables' as *;
+
+.active-sessions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+
+  .session-card {
+    width: 100%;
+    padding: 12px;
+    background-color: $background;
+    border: 1px solid $border;
+    border-radius: 6px;
+
+    .session-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+
+  .session-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+
+    > button {
+      flex: 1 0 auto;
+    }
+  }
+}
+
+.confirmation-content {
+  .confirmation-message {
+    margin-bottom: 16px;
+  }
+
+  .confirmation-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}

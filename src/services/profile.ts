@@ -1,6 +1,16 @@
 import { commonApi } from './common';
 import { Profile, ProfileTokenResponse } from '../models/profile';
 
+export interface ActiveSession {
+  id: string;
+  clientType: 'web' | 'mobile';
+  startedAt: string;
+  lastRefreshedAt: string;
+  expiresAt: string;
+  sessionExpiresAt: string;
+  current: boolean;
+}
+
 export const profileApi = commonApi.injectEndpoints({
   endpoints: builder => ({
     getProfile: builder.query<Profile, void>({
@@ -16,6 +26,16 @@ export const profileApi = commonApi.injectEndpoints({
         body: {}
       })
     }),
+    getSessions: builder.query<ActiveSession[], void>({
+      query: () => 'sessions',
+      keepUnusedDataFor: 0,
+    }),
+    revokeSessions: builder.mutation<void, string | undefined>({
+      query: (id) => ({
+        url: id ? `sessions/${encodeURIComponent(id)}` : 'sessions',
+        method: 'DELETE',
+      }),
+    }),
     logout: builder.mutation<void, void>({
       query: () => ({
         url: 'oauth/logout',
@@ -30,6 +50,8 @@ export const profileApi = commonApi.injectEndpoints({
 // auto-generated based on the defined endpoints
 export const {
   useGetProfileQuery,
+  useGetSessionsQuery,
+  useRevokeSessionsMutation,
   useNewProfileTokenMutation,
   useLogoutMutation
 } = profileApi

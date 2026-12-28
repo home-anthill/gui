@@ -7,6 +7,7 @@ import { mockProfile } from '../../test-fixtures';
 import { setToken } from '../../auth/auth-utils';
 
 vi.mock('../../hooks/useProfile');
+vi.mock('./active-sessions', () => ({ ActiveSessions: () => null }));
 
 const baseProfile = {
   profile: mockProfile,
